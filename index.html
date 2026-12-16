@@ -119,6 +119,17 @@
   [data-framer-name="Large Text 3"] p { font-size: 225px !important; }
   [data-framer-name="Message"] { max-width: 100% !important; overflow: hidden !important; }
 
+  
+  /* Give Hero Row 1 breathing room below fixed navbar + add subtle dark blur to navbar */
+  nav[data-framer-name="Navigation"] {
+    background: rgba(5, 6, 9, 0.75) !important;
+    backdrop-filter: blur(10px) !important;
+    -webkit-backdrop-filter: blur(10px) !important;
+  }
+  [data-framer-name="Hero"] [data-framer-name="Row 1"] {
+    padding-top: 84px !important;
+  }
+
   /* Nav & link hover underline/accent */
   nav a { transition: color 0.2s ease, opacity 0.2s ease; }
   nav a:hover p { color: #81ff28 !important; }
