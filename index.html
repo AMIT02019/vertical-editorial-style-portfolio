@@ -40,19 +40,15 @@
 
     <!-- End of headEnd -->
 	
-<link rel="canonical" href="https://fusionlabsdigital.com/"><link rel="stylesheet" href="styles.css"><style id="fusionlabs-overrides">
+<link rel="canonical" href="https://fusionlabsdigital.com/"><link rel="stylesheet" href="styles.css">
+<style id="fusionlabs-overrides">
   html { scroll-behavior: smooth; }
   body { background-color: #050609; overflow-x: hidden; }
   a[href^="https://wa.me"], a[href^="mailto:"], nav a { cursor: pointer; }
-  /* Ensure Fusionlabs SVG logo in header is crisp & never clipped */
-  img[alt="Fusionlabs Digital"] {
-    object-fit: contain !important;
-  }
-  /* Subtle hover glow on interactive cards & links */
-  a:hover p.framer-text {
-    transition: color 0.2s ease;
-  }
-  /* Quick floating WhatsApp / Contact pill in bottom right (replaces Framer badge) */
+  img[alt="Fusionlabs Digital"] { object-fit: contain !important; }
+  [data-framer-name="Hero Image"] { filter: brightness(0.72) contrast(1.08); }
+
+  /* Floating WhatsApp / Contact pill */
   #fl-contact-pill {
     position: fixed;
     right: 20px;
@@ -72,29 +68,51 @@
     text-decoration: none;
     border-radius: 2px;
     box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
-    transition: transform 0.2s ease, background 0.2s ease;
+    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), background 0.2s ease;
   }
-  #fl-contact-pill:hover {
-    transform: translateY(-2px);
-    background: #ffffff;
-  }
+  #fl-contact-pill:hover { transform: translateY(-3px); background: #ffffff; }
   #fl-contact-pill .fl-dot {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: #050609;
+    width: 7px; height: 7px; border-radius: 50%; background: #050609;
     animation: flPulse 2s infinite;
   }
-  @keyframes flPulse {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0.35; }
-  }
-  /* Ensure phone menu & scroll visibility without Framer JS */
-  [data-framer-name="Hero Image"] { filter: brightness(0.72) contrast(1.08); }
-  /* Mobile floating pill refinement */
+  @keyframes flPulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
   @media (max-width: 600px) {
     #fl-contact-pill { right: 12px; bottom: 12px; padding: 8px 12px; font-size: 10px; }
   }
+
+  /* Scroll-reveal & Hero entrance animations */
+  .fl-reveal {
+    opacity: 0 !important;
+    transform: translateY(28px) !important;
+    transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1), transform 0.75s cubic-bezier(0.22, 1, 0.36, 1) !important;
+  }
+  .fl-reveal.fl-visible {
+    opacity: 1 !important;
+    transform: translateY(0) !important;
+  }
+
+  /* Hero staggered entrance */
+  @keyframes flHeroUp {
+    from { opacity: 0; transform: translateY(36px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .fl-hero-anim {
+    animation: flHeroUp 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  /* Smooth image hover zoom inside gallery & case study frames */
+  [data-framer-name="Image"] img,
+  [data-framer-name="Image"] > div > div > div {
+    transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1) !important;
+  }
+  [data-framer-name="Image"]:hover img,
+  [data-framer-name="Image"]:hover > div > div > div {
+    transform: scale(1.04) !important;
+  }
+
+  /* Nav & link hover underline/accent */
+  nav a { transition: color 0.2s ease, opacity 0.2s ease; }
+  nav a:hover p { color: #81ff28 !important; }
 </style>
 </head>
 <body style="" cz-shortcut-listen="true">
@@ -121,13 +139,14 @@
 
 
 
+
 <a id="fl-contact-pill" href="https://wa.me/919773029884?text=Hi%20Fusionlabs%20Digital%2C%20I%27d%20like%20to%20discuss%20a%20project." target="_blank" rel="noopener" aria-label="Chat with Fusionlabs Digital on WhatsApp">
   <span class="fl-dot"></span>
   <span>Let’s Talk // Mumbai</span>
 </a>
 <script>
   (function () {
-    // Smooth scrolling for in-page anchors
+    // 1. Smooth scrolling for in-page anchors
     document.querySelectorAll('a[href^="#"]').forEach(function (anchor) {
       anchor.addEventListener('click', function (e) {
         var targetId = this.getAttribute('href');
@@ -140,15 +159,68 @@
       });
     });
 
-    // Subtle animated noise/grain offset matching original Framer feel
+    // 2. Hero entrance stagger
+    var heroTargets = document.querySelectorAll(
+      '[data-framer-name="Large Text 1"], [data-framer-name="Large Text 2"], [data-framer-name="Large Text 3"], ' +
+      '[data-framer-name="Line 1"], [data-framer-name="Line 2"], [data-framer-name="Line 3"], ' +
+      '[data-framer-name="Author"], [data-framer-name="Column 1"], [data-framer-name="Column 2"], ' +
+      '[data-framer-name="Column 3"], [data-framer-name="Column 4"]'
+    );
+    heroTargets.forEach(function (el, idx) {
+      el.classList.add('fl-hero-anim');
+      el.style.animationDelay = (idx * 70) + 'ms';
+    });
+
+    // 3. Scroll-reveal IntersectionObserver for all sections & cards
+    var revealSelectors = [
+      'section:not([data-framer-name="Hero"]) [data-framer-component-type="RichTextContainer"]',
+      'section:not([data-framer-name="Hero"]) [data-framer-name="Image"]',
+      '[data-framer-name^="MOD"]',
+      '[data-framer-name^="Module"]',
+      '[data-framer-name^="Artifact"]',
+      'footer [data-framer-component-type="RichTextContainer"]'
+    ].join(', ');
+
+    var revealEls = Array.prototype.slice.call(document.querySelectorAll(revealSelectors));
+    if ('IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('fl-visible');
+            io.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+
+      revealEls.forEach(function (el) {
+        el.classList.add('fl-reveal');
+        io.observe(el);
+      });
+    }
+
+    // 4. Subtle scroll-linked parallax on Hero Image
+    var heroImg = document.querySelector('[data-framer-name="Hero Image"]');
+    var ticking = false;
+    window.addEventListener('scroll', function () {
+      if (!ticking) {
+        window.requestAnimationFrame(function () {
+          var y = window.scrollY || 0;
+          if (heroImg && y < window.innerHeight * 1.2) {
+            heroImg.style.transform = 'translate3d(0, ' + (y * 0.22).toFixed(1) + 'px, 0) scale(1.04)';
+          }
+          ticking = false;
+        });
+        ticking = true;
+      }
+    }, { passive: true });
+
+    // 5. Animated grain overlay
     var grain = document.querySelector('[data-framer-name="Grain Effect"] > div > div');
     if (grain) {
       var step = 0;
+      var offsets = [[-10, 10], [-5, -10], [-15, 5], [7, -25], [-5, 25], [10, -5]];
       setInterval(function () {
-        step = (step + 1) % 6;
-        var offsets = [
-          [-10, 10], [-5, -10], [-15, 5], [7, -25], [-5, 25], [10, -5]
-        ];
+        step = (step + 1) % offsets.length;
         grain.style.transform = 'translateX(' + offsets[step][0] + '%) translateY(' + offsets[step][1] + '%)';
       }, 140);
     }
